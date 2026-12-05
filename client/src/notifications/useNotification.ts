@@ -1,6 +1,9 @@
 import { createContext, useContext } from "react";
+import type { AlertColor } from "@mui/material";
 
-export const NotificationContext = createContext(null);
+export type Notify = (message: string, severity?: AlertColor) => void;
+
+export const NotificationContext = createContext<Notify | null>(null);
 
 export function useNotification() {
   const context = useContext(NotificationContext);

@@ -1,10 +1,13 @@
 import { useState, useRef, useCallback, useMemo } from "react";
+import type { ReactNode } from "react";
 
 import { AuthContext } from "./AuthContext";
+import type { AuthContextValue } from "./AuthContext";
 import { loginApi, logoutApi, refreshApi } from "../services/authApi";
-import { createApiClient } from "../services/apiClient";
+import { createApiClient, isApiError } from "../services/apiClient";
+import type { LoginCredentials, User } from "../types/api";
 
-function readSavedUser() {
+function readSavedUser(): User | null {
   const savedUser = localStorage.getItem("user");
 
   if (!savedUser) {
@@ -12,15 +15,16 @@ function readSavedUser() {
   }
 
   try {
+    // JSON.parse trả any; dữ liệu do chính app lưu ở login nên có dạng User.
     return JSON.parse(savedUser);
   } catch {
     return null;
   }
 }
 
-export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(readSavedUser);
-  const [accessToken, setAccessToken] = useState(() =>
+export default function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(readSavedUser);
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
     localStorage.getItem("accessToken"),
   );
 
@@ -28,13 +32,13 @@ export default function AuthProvider({ children }) {
   const accessTokenRef = useRef(accessToken);
 
   // Các request cùng chờ một lần refresh.
-  const refreshPromiseRef = useRef(null);
+  const refreshPromiseRef = useRef<Promise<string> | null>(null);
 
   // Phân biệt các lần đăng nhập để kết quả cũ
   // không khôi phục trạng thái sau khi đã đăng xuất.
   const sessionVersionRef = useRef(0);
 
-  const saveAccessToken = useCallback((token) => {
+  const saveAccessToken = useCallback((token: string) => {
     accessTokenRef.current = token;
     localStorage.setItem("accessToken", token);
     setAccessToken(token);
@@ -52,7 +56,7 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(
-    async (credentials) => {
+    async (credentials: LoginCredentials) => {
       const data = await loginApi(credentials);
 
       sessionVersionRef.current += 1;
@@ -98,6 +102,7 @@ export default function AuthProvider({ children }) {
         // Refresh bị từ chối xác thực → về Login.
         // Lỗi mạng hoặc 500 chỉ chuyển lỗi lên giao diện.
         if (
+          isApiError(error) &&
           error.status === 401 &&
           sessionVersion === sessionVersionRef.current
         ) {
@@ -124,7 +129,7 @@ export default function AuthProvider({ children }) {
     [refreshAccessToken],
   );
 
-  const value = {
+  const value: AuthContextValue = {
     user,
     isAuthenticated: Boolean(user && accessToken),
     login,

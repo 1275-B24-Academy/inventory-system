@@ -1,7 +1,19 @@
+import type { ReactNode } from "react";
+import type { User } from "../types/api";
 import { Avatar, Box, Button, Chip, Stack, Typography } from "@mui/material";
 import { Inventory2Outlined, LogoutOutlined } from "@mui/icons-material";
 
-export default function MainLayout({ user, onLogout, disabled, children }) {
+export default function MainLayout({
+  user,
+  onLogout,
+  disabled,
+  children,
+}: {
+  user: User | null;
+  onLogout: () => void;
+  disabled: boolean;
+  children: ReactNode;
+}) {
   return (
     <Box
       sx={{ height: "100dvh", display: "flex", bgcolor: "background.default" }}
@@ -44,7 +56,7 @@ export default function MainLayout({ user, onLogout, disabled, children }) {
           }}
         >
           <Inventory2Outlined fontSize="small" />
-          <Typography fontWeight={600}>Sản phẩm</Typography>
+          <Typography sx={{ fontWeight: 600 }}>Sản phẩm</Typography>
         </Stack>
       </Box>
 
@@ -85,7 +97,7 @@ export default function MainLayout({ user, onLogout, disabled, children }) {
             </Avatar>
 
             <Box>
-              <Typography variant="body2" fontWeight={600}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {user?.name || "Người dùng"}
               </Typography>
               <Chip

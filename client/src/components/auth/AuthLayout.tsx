@@ -1,7 +1,16 @@
+import type { ReactNode } from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 
-export default function AuthLayout({ title, subtitle, children }) {
+export default function AuthLayout({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
   return (
     <Box
       sx={{
@@ -15,8 +24,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         component="header"
         direction="row"
         spacing={1}
-        alignItems="center"
-        sx={{ px: { xs: 3, sm: 5 }, py: 2 }}
+        sx={{ alignItems: "center", px: { xs: 3, sm: 5 }, py: 2 }}
       >
         <Inventory2Outlined color="primary" sx={{ fontSize: 32 }} />
         <Typography variant="h6">Kho Việt</Typography>
@@ -44,14 +52,18 @@ export default function AuthLayout({ title, subtitle, children }) {
             boxShadow: "0 8px 32px rgba(15, 23, 42, 0.04)",
           }}
         >
-          <Stack spacing={1} alignItems="center" sx={{ mb: 4 }}>
+          <Stack spacing={1} sx={{ alignItems: "center", mb: 4 }}>
             <Inventory2Outlined color="primary" sx={{ fontSize: 48 }} />
-            <Typography component="h1" variant="h5" textAlign="center">
+            <Typography
+              component="h1"
+              variant="h5"
+              sx={{ textAlign: "center" }}
+            >
               {title}
             </Typography>
             <Typography
               color="text.secondary"
-              textAlign="center"
+              sx={{ textAlign: "center" }}
               variant="body2"
             >
               {subtitle}

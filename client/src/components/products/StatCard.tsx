@@ -1,6 +1,24 @@
+import type { ReactNode } from "react";
 import { Paper, Stack, Typography } from "@mui/material";
 
-export default function StatCard({ stat, onClick, selected = false }) {
+export type Stat = {
+  title: string;
+  filter?: "low" | "out";
+  value: number;
+  icon: ReactNode;
+  color: string;
+  background: string;
+};
+
+export default function StatCard({
+  stat,
+  onClick,
+  selected = false,
+}: {
+  stat: Stat;
+  onClick?: () => void;
+  selected?: boolean;
+}) {
   const clickable = typeof onClick === "function";
 
   return (

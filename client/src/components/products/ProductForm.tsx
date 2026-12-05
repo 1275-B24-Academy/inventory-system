@@ -1,4 +1,6 @@
 import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import type { Product } from "../../types/api";
 import {
   Alert,
   Box,
@@ -10,13 +12,23 @@ import {
   TextField,
 } from "@mui/material";
 
-const fields = [
-  { name: "name", label: "Tên sản phẩm" },
-  { name: "sku", label: "SKU" },
-  { name: "category", label: "Danh mục" },
-  { name: "supplier", label: "Nhà cung cấp" },
-  { name: "price", label: "Giá bán", type: "number" },
-];
+// price có thể là number (từ server) hoặc chuỗi (đang gõ trong ô input).
+export type ProductFormData = {
+  name: string;
+  sku: string;
+  category: string;
+  supplier: string;
+  price: number | string;
+};
+
+const fields: { name: keyof ProductFormData; label: string; type?: string }[] =
+  [
+    { name: "name", label: "Tên sản phẩm" },
+    { name: "sku", label: "SKU" },
+    { name: "category", label: "Danh mục" },
+    { name: "supplier", label: "Nhà cung cấp" },
+    { name: "price", label: "Giá bán", type: "number" },
+  ];
 
 export default function ProductForm({
   onSubmit,
@@ -24,8 +36,14 @@ export default function ProductForm({
   initialData,
   isSaving,
   error,
+}: {
+  onSubmit: (data: ProductFormData) => void;
+  onClose: () => void;
+  initialData: Product | null;
+  isSaving: boolean;
+  error: string;
 }) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ProductFormData>({
     name: initialData?.name ?? "",
     sku: initialData?.sku ?? "",
     category: initialData?.category ?? "",
@@ -33,12 +51,12 @@ export default function ProductForm({
     price: initialData?.price ?? "",
   });
 
-  function handleInputChange(e) {
+  function handleInputChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
   }
 
-  function handleSubmit(e) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSaving) return;
     onSubmit(formData);
@@ -87,9 +105,7 @@ export default function ProductForm({
                 fullWidth
                 slotProps={{
                   htmlInput:
-                    field.type === "number"
-                      ? { min: 0, step: field.name === "stock" ? 1 : "any" }
-                      : {},
+                    field.type === "number" ? { min: 0, step: "any" } : {},
                 }}
                 sx={field.name === "name" ? { gridColumn: "1 / -1" } : {}}
               />

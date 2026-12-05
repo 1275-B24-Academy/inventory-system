@@ -35,9 +35,7 @@ jobs:
           cache-dependency-path: ${{ matrix.package }}/package-lock.json
 
       - run: npm ci
-      - name: Typecheck (server)
-        if: matrix.package == 'server'
-        run: npm run typecheck
+      - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
       - name: Smoke check (server)
@@ -102,4 +100,4 @@ jobs:
           cache-dependency-path: client/package-lock.json
 
       - run: npm ci
-      - run: npm run build
+      - run: npm run build # gồm tsc -b (typecheck) rồi vite build

@@ -3,6 +3,9 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../auth/useAuth";
 import ProductTable from "../components/products/ProductTable";
 import ProductForm from "../components/products/ProductForm";
+import type { ProductFormData } from "../components/products/ProductForm";
+import { getErrorMessage } from "../services/apiClient";
+import type { Product } from "../types/api";
 import { useNotification } from "../notifications/useNotification";
 import {
   getProducts,
@@ -37,6 +40,9 @@ import {
 
 import MainLayout from "../components/MainLayout";
 import StatCard from "../components/products/StatCard";
+import type { Stat } from "../components/products/StatCard";
+
+type StockFilter = "" | "low" | "out";
 
 export default function ProductsPage() {
   //thông báo
@@ -52,16 +58,16 @@ export default function ProductsPage() {
 
   const notify = useNotification();
 
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
 
   const [showForm, setShowForm] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [stockFilter, setStockFilter] = useState("");
+  const [stockFilter, setStockFilter] = useState<StockFilter>("");
 
   const query = search.trim().toLowerCase();
 
@@ -105,7 +111,7 @@ export default function ProductsPage() {
         }
       } catch (error) {
         if (!cancelled) {
-          setError(error.message);
+          setError(getErrorMessage(error));
         }
       }
     }
@@ -117,7 +123,7 @@ export default function ProductsPage() {
     };
   }, [apiRequest]);
 
-  async function handleSaveProduct(formData) {
+  async function handleSaveProduct(formData: ProductFormData) {
     if (isSaving) {
       return;
     }
@@ -160,13 +166,13 @@ export default function ProductsPage() {
           : "Thêm sản phẩm thành công.",
       );
     } catch (error) {
-      setError(error.message);
+      setError(getErrorMessage(error));
     } finally {
       setIsSaving(false);
     }
   }
 
-  function handleEditProduct(product) {
+  function handleEditProduct(product: Product) {
     if (isSaving) {
       return;
     }
@@ -201,12 +207,12 @@ export default function ProductsPage() {
       // AuthProvider xóa trạng thái đăng nhập.
       // AppRoutes sẽ chuyển về /login.
     } catch (error) {
-      setError(error.message || "Đăng xuất thất bại.");
+      setError(getErrorMessage(error) || "Đăng xuất thất bại.");
     } finally {
       setIsLoggingOut(false);
     }
   }
-  const stats = [
+  const stats: Stat[] = [
     {
       title: "Tổng sản phẩm",
       value: products.length,
@@ -236,7 +242,7 @@ export default function ProductsPage() {
     },
   ];
 
-  function handleToggleStockFilter(value) {
+  function handleToggleStockFilter(value: "low" | "out") {
     setStockFilter((previous) => (previous === value ? "" : value));
   }
   function handleClearFilters() {
@@ -299,18 +305,21 @@ export default function ProductsPage() {
             gap: 2,
           }}
         >
-          {stats.map((stat) => (
-            <StatCard
-              key={stat.title}
-              stat={stat}
-              onClick={
-                stat.filter
-                  ? () => handleToggleStockFilter(stat.filter)
-                  : undefined
-              }
-              selected={Boolean(stat.filter) && stockFilter === stat.filter}
-            />
-          ))}
+          {stats.map((stat) => {
+            // Lấy ra biến riêng để TypeScript giữ kiểu đã thu hẹp bên trong hàm onClick.
+            const { filter } = stat;
+
+            return (
+              <StatCard
+                key={stat.title}
+                stat={stat}
+                onClick={
+                  filter ? () => handleToggleStockFilter(filter) : undefined
+                }
+                selected={Boolean(filter) && stockFilter === filter}
+              />
+            );
+          })}
         </Box>
 
         <Paper
