@@ -2,7 +2,7 @@
 
 Ứng dụng web quản lý kho cho doanh nghiệp nhỏ: đăng ký/đăng nhập, phân quyền admin/staff, quản lý sản phẩm, phiếu nhập và phiếu xuất kho.
 
-Stack: **React + Vite + Material UI** (client), **Node.js + Express** (server), **PostgreSQL**, xác thực bằng **JWT** (access token + refresh token).
+Stack: **TypeScript** (client và server), **React + Vite + Material UI** (client), **Node.js + Express** (server), **PostgreSQL**, xác thực bằng **JWT** (access token + refresh token).
 
 ## Tổng quan
 
@@ -72,7 +72,7 @@ cp .env.example .env   # sửa DATABASE_URL cho khớp Postgres trên máy
 npm install            # tự chạy `prisma generate` để sinh Prisma Client
 npm run db:migrate     # áp các migration -> tạo đủ bảng
 npm run db:seed        # tạo tài khoản admin/staff mẫu (xem bảng ở mục Docker)
-npm run dev
+npm run dev              # chạy bằng tsx, tự reload khi sửa code
 ```
 
 > DB của bạn đã có bảng từ trước (tạo bằng file `schema.sql` cũ)? Chạy **một lần** `npx prisma migrate resolve --applied 0_init` trong `server/` để Prisma ghi nhận migration đầu tiên đã áp, sau đó dùng `npm run db:migrate` như bình thường.
@@ -86,6 +86,16 @@ npm run dev
 ```
 
 Client không cần tạo `.env`: địa chỉ server khi dev đã có sẵn trong `client/.env.development`.
+
+**Kiểm tra type và build** (chạy trong `server/` hoặc `client/`):
+
+```bash
+npm run typecheck   # kiểm tra type, không sinh file (CI chạy lệnh này trên mỗi PR)
+npm run build       # server: tsc -> dist/ (production chạy `npm start` = node dist/server.js)
+                    # client: tsc -b rồi vite build -> dist/
+```
+
+Server production chạy từ `dist/`, nên **phải `npm run build` trước `npm start`**. Khi dev dùng `npm run dev` thì không cần build.
 
 **4. Dùng thử:** mở <http://localhost:5173>, đăng nhập bằng tài khoản seed (`admin@example.com` / `admin123`), hoặc bấm đăng ký tài khoản mới. Tài khoản mới có quyền `staff`; muốn có quyền `admin` thì chạy:
 
@@ -116,7 +126,7 @@ npm run test:watch        # unit test ở chế độ watch, tự chạy lại k
 npm run test:coverage     # kèm báo cáo coverage (thư mục coverage/)
 ```
 
-Viết test mới: sao chép test mẫu cùng loại (`tests/unit/product.service.test.js`, `tests/integration/product.test.js`). Integration test có sẵn helper trong `tests/integration/helpers.js`: `resetDb()` (gọi trong `beforeEach`), `createUser()`, `loginAs()`, `createProduct()`.
+Viết test mới: sao chép test mẫu cùng loại (`tests/unit/product.service.test.ts`, `tests/integration/product.test.ts`). Integration test có sẵn helper trong `tests/integration/helpers.ts`: `resetDb()` (gọi trong `beforeEach`), `createUser()`, `loginAs()`, `createProduct()`.
 
 CI chạy `npm test` trên mỗi PR, với Postgres chạy bằng GitHub Actions service.
 
@@ -137,7 +147,7 @@ Các lệnh chạy trong thư mục `server/`:
    Prisma so sánh `schema.prisma` với database rồi sinh file `prisma/migrations/<thời gian>_add_xxx/migration.sql`.
 
 3. Mở `migration.sql` đọc lại, rồi commit cả `schema.prisma` lẫn thư mục migration mới.
-4. Người khác pull về chỉ cần chạy `npm run db:migrate`. Trên production, Render tự chạy lệnh này mỗi lần deploy.
+4. Người khác pull về chỉ cần chạy `npm run db:migrate`. Trên production, Render tự chạy lệnh này mỗi lần deploy (Build command của Render gồm cả `npm run build`).
 
 > **CHECK constraint** (ví dụ `stock >= 0`) không viết được trong `schema.prisma`. Tạo migration rỗng bằng `npm run db:migrate:dev -- --name add_xxx --create-only`, tự viết SQL vào `migration.sql`, rồi chạy `npm run db:migrate:dev` để áp.
 >
