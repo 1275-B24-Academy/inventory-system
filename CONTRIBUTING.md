@@ -18,7 +18,7 @@
 
 ## TypeScript
 
-Cả client và server dùng TypeScript với `strict`. Chạy `npm run typecheck` trước khi tạo PR (CI cũng chạy). Đọc thêm: [#134](https://github.com/1275-B24-Academy/inventory-system/issues/134).
+Cả client và server dùng TypeScript với `strict`. Chạy `npm run typecheck` trước khi tạo PR (CI cũng chạy). Đọc [docs/typescript.md](docs/typescript.md) (tối thiểu cần nắm, lỗi hay gặp) và [#134](https://github.com/1275-B24-Academy/inventory-system/issues/134).
 
 - **Không dùng `any`** (ESLint báo lỗi). Chưa biết kiểu thì dùng `unknown` rồi thu hẹp bằng `typeof`, `instanceof`.
 - **`as` (type assertion) phải có comment ghi lý do** tại sao an toàn. Ưu tiên thu hẹp kiểu thay vì ép kiểu.
