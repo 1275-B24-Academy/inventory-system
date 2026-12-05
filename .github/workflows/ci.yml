@@ -35,12 +35,16 @@ jobs:
           cache-dependency-path: ${{ matrix.package }}/package-lock.json
 
       - run: npm ci
+      - name: Typecheck (server)
+        if: matrix.package == 'server'
+        run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
       - name: Smoke check (server)
         if: matrix.package == 'server'
-        # Chạy server nền rồi gọi /health (không cần DB).
+        # Build ra dist/ rồi chạy server nền và gọi /health (không cần DB).
         run: |
+          npm run build
           npm start &
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/health
 

@@ -14,7 +14,7 @@ fi
 # Seed idempotent (upsert theo email) nên chạy lại mỗi lần start không tạo trùng.
 if [ "${RUN_SEED:-false}" = "true" ]; then
   echo "Seeding database..."
-  npm run db:seed
+  node dist/seed.js
 fi
 
 # exec: node THAY THẾ shell (giữ nguyên PID). Không có exec thì shell đứng giữa

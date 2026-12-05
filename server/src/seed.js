@@ -1,5 +1,6 @@
 // Tạo tài khoản mẫu để đăng nhập ngay sau khi dựng DB mới (vd `docker compose up` lần đầu).
-// Chạy: npm run db:seed
+// Chạy: npm run db:seed (dev, qua tsx) hoặc `node dist/seed.js` (image Docker, sau khi build).
+// File nằm trong src/ để tsc build ra dist/ cùng app: image production không có thư mục src/.
 //
 // Idempotent: chạy nhiều lần không tạo trùng. upsert theo email (cột UNIQUE):
 // chưa có thì tạo, có rồi thì giữ nguyên (update rỗng), nên không ghi đè mật khẩu
@@ -8,7 +9,7 @@
 // CHỈ dùng cho dev/demo: mật khẩu công khai trong README.
 import argon2 from "argon2";
 
-import prisma from "../src/prisma.js";
+import prisma from "./prisma.js";
 
 const SEED_USERS = [
   {
