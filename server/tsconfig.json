@@ -9,8 +9,6 @@
     // (những thứ Node chạy trực tiếp .ts không strip được).
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    // Tạm thời để code vẫn là .js; bỏ ở bước 2 khi đổi sang .ts.
-    "allowJs": true,
     "skipLibCheck": true,
     "noEmit": true
   },
