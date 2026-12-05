@@ -1,5 +1,7 @@
+import type { NextFunction, Request, Response } from "express";
 import { verifyAccessToken } from "../utils/token.js";
-function requireLogin(req, res, next) {
+
+function requireLogin(req: Request, res: Response, next: NextFunction) {
   const authorization = req.get("Authorization");
   const match = authorization?.match(/^Bearer\s+(\S+)$/i);
   if (!match) {
@@ -28,14 +30,16 @@ function requireLogin(req, res, next) {
       userId: payload.sub,
     };
   } catch (error) {
-    if (error.name === "TokenExpiredError") {
+    const name = error instanceof Error ? error.name : undefined;
+
+    if (name === "TokenExpiredError") {
       return res.status(401).json({
         message: "Token đã hết hạn",
         code: "ACCESS_TOKEN_EXPIRED",
       });
     }
 
-    if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+    if (name === "JsonWebTokenError" || name === "NotBeforeError") {
       return res.status(401).json({
         message: "Token không hợp lệ",
         code: "INVALID_TOKEN",

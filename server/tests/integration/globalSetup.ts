@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 
 // Tạo DB test nếu chưa có. Postgres không tự tạo DB khi có kết nối tới,
 // nên phải nối vào DB hệ thống `postgres` để chạy CREATE DATABASE.
-async function ensureDatabase(dbName) {
+async function ensureDatabase(dbName: string) {
   const adminUrl = new URL(TEST_DATABASE_URL);
   adminUrl.pathname = "/postgres";
 

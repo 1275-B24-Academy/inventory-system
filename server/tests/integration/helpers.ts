@@ -3,11 +3,12 @@ import request from "supertest";
 import app from "../../src/app.js";
 import prisma from "../../src/prisma.js";
 import { expect } from "vitest";
+import type { Prisma } from "../../src/generated/prisma/client.js";
 
 // Xóa sạch dữ liệu giữa các test, đưa id về 1. Lấy danh sách bảng từ DB
 // nên thêm bảng mới (qua migration) không cần sửa lại hàm này.
 export async function resetDb() {
-  const tables = await prisma.$queryRaw`
+  const tables = await prisma.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables
     WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
   `;
@@ -39,7 +40,7 @@ export async function createUser({
 }
 
 // Tạo user rồi đăng nhập qua API thật, trả về accessToken để gắn vào header Authorization.
-export async function loginAs(options) {
+export async function loginAs(options?: Parameters<typeof createUser>[0]) {
   const user = await createUser(options);
   const res = await request(app)
     .post("/api/auth/login")
@@ -47,7 +48,9 @@ export async function loginAs(options) {
   return { user, accessToken: res.body.accessToken };
 }
 
-export async function createProduct(overrides = {}) {
+export async function createProduct(
+  overrides: Partial<Prisma.ProductCreateInput> = {},
+) {
   return prisma.product.create({
     data: {
       name: "Sản phẩm mẫu",

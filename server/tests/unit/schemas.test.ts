@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { loginBody, registerBody } from "../../src/schemas/auth.schemas.js";
 import {
   createProductBody,
@@ -16,7 +17,7 @@ import {
 
 // Test schema Zod thuần: không cần mock, không cần DB. Mỗi test chỉ gọi safeParse.
 // Helper: lấy danh sách message lỗi (rỗng nếu hợp lệ).
-const messages = (result) =>
+const messages = (result: z.ZodSafeParseResult<unknown>) =>
   result.success ? [] : result.error.issues.map((issue) => issue.message);
 
 describe("registerBody", () => {
@@ -97,9 +98,9 @@ describe("createProductBody", () => {
   };
 
   it("accepts numeric and numeric-string price", () => {
-    expect(createProductBody.safeParse(valid).data.price).toBe(5000);
+    expect(createProductBody.safeParse(valid).data?.price).toBe(5000);
     expect(
-      createProductBody.safeParse({ ...valid, price: "5000" }).data.price,
+      createProductBody.safeParse({ ...valid, price: "5000" }).data?.price,
     ).toBe(5000);
     expect(createProductBody.safeParse({ ...valid, price: 0 }).success).toBe(
       true,
@@ -130,7 +131,7 @@ describe("createProductBody", () => {
   it("trims text fields", () => {
     const result = createProductBody.safeParse({ ...valid, sku: " PEN-001 " });
 
-    expect(result.data.sku).toBe("PEN-001");
+    expect(result.data?.sku).toBe("PEN-001");
   });
 
   it("drops stock instead of failing", () => {
@@ -202,7 +203,7 @@ describe("goods receipt / goods issue schemas", () => {
       });
 
       expect(result.success).toBe(true);
-      expect(result.data.items).toEqual(validItems);
+      expect(result.data?.items).toEqual(validItems);
 
       for (const field of ["productId", "quantity"]) {
         for (const value of ["1", null, true]) {
@@ -253,7 +254,7 @@ describe("goods receipt / goods issue schemas", () => {
 
       expect(result.success).toBe(false);
       expect(
-        result.error.issues.some((issue) => issue.path[0] === "items"),
+        result.error?.issues.some((issue) => issue.path[0] === "items"),
       ).toBe(true);
     }
   });
@@ -264,7 +265,7 @@ describe("goods receipt / goods issue schemas", () => {
     });
 
     expect(result.success).toBe(true);
-    expect(result.data.receiptType).toBe("NORMAL");
+    expect(result.data?.receiptType).toBe("NORMAL");
 
     for (const receiptType of ["NORMAL", "OPENING"]) {
       const parsed = createGoodsReceiptBody.safeParse({
@@ -273,7 +274,7 @@ describe("goods receipt / goods issue schemas", () => {
       });
 
       expect(parsed.success).toBe(true);
-      expect(parsed.data.receiptType).toBe(receiptType);
+      expect(parsed.data?.receiptType).toBe(receiptType);
     }
 
     for (const receiptType of ["UNKNOWN", "", null]) {

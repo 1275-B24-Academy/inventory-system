@@ -1,4 +1,18 @@
-function errorHandler(error, req, res, next) {
+import type { NextFunction, Request, Response } from "express";
+
+// Lỗi có thể mang statusCode (createError) hoặc code/meta (Prisma). Không biết trước nên đọc từng field.
+type AppLikeError = Error & {
+  statusCode?: number;
+  code?: string;
+  meta?: { modelName?: string };
+};
+
+function errorHandler(
+  error: AppLikeError,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   if (res.headersSent) {
     return next(error);
   }

@@ -1,11 +1,25 @@
+import type { NextFunction, Request, Response } from "express";
+import type GoodsReceiptService from "../services/goodsReceipt.service.js";
+import type {
+  CreateGoodsReceiptBody,
+  GoodsReceiptIdParams,
+} from "../schemas/goodsReceipt.schemas.js";
+import {
+  currentUser,
+  validatedBody,
+  validatedParams,
+} from "../utils/request.js";
+
 class goodsReceiptController {
-  constructor(goodsReceiptService) {
+  private readonly goodsReceiptService: GoodsReceiptService;
+
+  constructor(goodsReceiptService: GoodsReceiptService) {
     this.goodsReceiptService = goodsReceiptService;
   }
 
-  createDraft = async (req, res, next) => {
+  createDraft = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const createdBy = req.user.id;
+      const createdBy = currentUser(req).id;
       const receipt = await this.goodsReceiptService.createDraft(createdBy);
 
       return res.status(201).json({
@@ -16,10 +30,10 @@ class goodsReceiptController {
       next(error);
     }
   };
-  createWithItems = async (req, res, next) => {
+  createWithItems = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const createdBy = Number(req.user.id);
-      const { items, receiptType } = req.validated.body;
+      const createdBy = Number(currentUser(req).id);
+      const { items, receiptType } = validatedBody<CreateGoodsReceiptBody>(req);
 
       const receipt = await this.goodsReceiptService.createWithItems(
         createdBy,
@@ -36,10 +50,10 @@ class goodsReceiptController {
     }
   };
 
-  confirm = async (req, res, next) => {
+  confirm = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const receiptId = req.validated.params.id;
-      const confirmedBy = Number(req.user.id);
+      const receiptId = validatedParams<GoodsReceiptIdParams>(req).id;
+      const confirmedBy = Number(currentUser(req).id);
 
       const receipt = await this.goodsReceiptService.confirm(
         receiptId,

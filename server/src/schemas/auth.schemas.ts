@@ -33,3 +33,6 @@ export const loginBody = objectBody({
     .string({ error: "Vui lòng nhập mật khẩu" })
     .min(1, "Vui lòng nhập mật khẩu"),
 });
+
+export type RegisterBody = z.infer<typeof registerBody>;
+export type LoginBody = z.infer<typeof loginBody>;

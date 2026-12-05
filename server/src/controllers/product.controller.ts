@@ -1,9 +1,20 @@
+import type { NextFunction, Request, Response } from "express";
+import type ProductService from "../services/product.service.js";
+import type {
+  CreateProductBody,
+  ProductIdParams,
+  UpdateProductBody,
+} from "../schemas/product.schemas.js";
+import { validatedBody, validatedParams } from "../utils/request.js";
+
 class ProductController {
-  constructor(productService) {
+  private readonly productService: ProductService;
+
+  constructor(productService: ProductService) {
     this.productService = productService;
   }
 
-  getProducts = async (req, res, next) => {
+  getProducts = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const products = await this.productService.getProducts();
 
@@ -13,10 +24,10 @@ class ProductController {
     }
   };
 
-  createProduct = async (req, res, next) => {
+  createProduct = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const createdProduct = await this.productService.createProduct(
-        req.validated.body,
+        validatedBody<CreateProductBody>(req),
       );
 
       return res.status(201).json({
@@ -27,11 +38,11 @@ class ProductController {
       return next(error);
     }
   };
-  updateProduct = async (req, res, next) => {
+  updateProduct = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const updatedProduct = await this.productService.updateProduct(
-        req.validated.params.id,
-        req.validated.body,
+        validatedParams<ProductIdParams>(req).id,
+        validatedBody<UpdateProductBody>(req),
       );
       return res.json({
         ...updatedProduct,

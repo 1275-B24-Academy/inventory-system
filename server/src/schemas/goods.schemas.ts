@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { objectBody } from "./common.js";
 
-const positiveInteger = (message) =>
+const positiveInteger = (message: string) =>
   z.number({ error: message }).int(message).positive(message);
 
-export const goodsItems = (label) =>
+export const goodsItems = (label: string) =>
   z
     .array(
       objectBody({

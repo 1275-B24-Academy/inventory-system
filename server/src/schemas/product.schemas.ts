@@ -31,3 +31,7 @@ export const updateProductBody = objectBody({
 });
 
 export const productIdParams = idParams("ID sản phẩm không hợp lệ");
+
+export type CreateProductBody = z.infer<typeof createProductBody>;
+export type UpdateProductBody = z.infer<typeof updateProductBody>;
+export type ProductIdParams = z.infer<typeof productIdParams>;

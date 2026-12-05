@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 
-function createRefreshToken() {
+function createRefreshToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
-function hashRefreshToken(token) {
+function hashRefreshToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 

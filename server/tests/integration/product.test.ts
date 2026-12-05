@@ -156,8 +156,8 @@ describe("/api/products", () => {
       supplier: updatedData.supplier,
     });
 
-    expect(savedProduct.price.toNumber()).toBe(updatedData.price);
-    expect(savedProduct.stock).toBe(product.stock);
+    expect(savedProduct?.price.toNumber()).toBe(updatedData.price);
+    expect(savedProduct?.stock).toBe(product.stock);
   });
 
   it("forbids staff from updating products", async () => {

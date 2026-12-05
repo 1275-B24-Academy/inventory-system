@@ -1,5 +1,11 @@
+import type ProductRepository from "../repositories/product.repository.js";
+import { createError } from "../utils/httpError.js";
+import type { CreateProductBody } from "../schemas/product.schemas.js";
+
 class ProductService {
-  constructor(productRepository) {
+  private readonly productRepository: ProductRepository;
+
+  constructor(productRepository: ProductRepository) {
     this.productRepository = productRepository;
   }
 
@@ -7,7 +13,13 @@ class ProductService {
     return this.productRepository.findAll();
   }
   // product đã được validate (đã trim, price đã là number) bởi createProductBody ở route.
-  async createProduct({ name, sku, category, supplier, price }) {
+  async createProduct({
+    name,
+    sku,
+    category,
+    supplier,
+    price,
+  }: CreateProductBody) {
     return this.productRepository.create({
       name,
       sku,
@@ -17,7 +29,10 @@ class ProductService {
     });
   }
   // id và product đã được validate bởi productIdParams / updateProductBody ở route.
-  async updateProduct(id, { name, sku, category, supplier, price }) {
+  async updateProduct(
+    id: number,
+    { name, sku, category, supplier, price }: CreateProductBody,
+  ) {
     const updatedProduct = await this.productRepository.update(id, {
       name,
       sku,
@@ -26,9 +41,7 @@ class ProductService {
       price,
     });
     if (!updatedProduct) {
-      const error = new Error("Sản phẩm không tồn tại");
-      error.statusCode = 404;
-      throw error;
+      throw createError("Sản phẩm không tồn tại", 404);
     }
     return updatedProduct;
   }

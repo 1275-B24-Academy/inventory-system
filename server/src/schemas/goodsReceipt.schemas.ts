@@ -12,3 +12,6 @@ export const createGoodsReceiptBody = objectBody({
 });
 
 export const goodsReceiptIdParams = idParams("ID phiếu nhập không hợp lệ.");
+
+export type CreateGoodsReceiptBody = z.infer<typeof createGoodsReceiptBody>;
+export type GoodsReceiptIdParams = z.infer<typeof goodsReceiptIdParams>;

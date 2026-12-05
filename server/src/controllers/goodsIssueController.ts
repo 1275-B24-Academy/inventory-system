@@ -1,12 +1,26 @@
+import type { NextFunction, Request, Response } from "express";
+import type GoodsIssueService from "../services/goodsIssue.service.js";
+import type {
+  CreateGoodsIssueBody,
+  GoodsIssueIdParams,
+} from "../schemas/goodsIssue.schemas.js";
+import {
+  currentUser,
+  validatedBody,
+  validatedParams,
+} from "../utils/request.js";
+
 class GoodsIssueController {
-  constructor(goodsIssueService) {
+  private readonly goodsIssueService: GoodsIssueService;
+
+  constructor(goodsIssueService: GoodsIssueService) {
     this.goodsIssueService = goodsIssueService;
   }
 
-  createWithItems = async (req, res, next) => {
+  createWithItems = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const createdBy = req.user.id;
-      const { items } = req.validated.body;
+      const createdBy = currentUser(req).id;
+      const { items } = validatedBody<CreateGoodsIssueBody>(req);
       const issue = await this.goodsIssueService.createWithItems(
         createdBy,
         items,
@@ -20,10 +34,10 @@ class GoodsIssueController {
     }
   };
 
-  confirm = async (req, res, next) => {
+  confirm = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const issueId = req.validated.params.id;
-      const confirmedBy = req.user.id;
+      const issueId = validatedParams<GoodsIssueIdParams>(req).id;
+      const confirmedBy = currentUser(req).id;
 
       const issue = await this.goodsIssueService.confirm(issueId, confirmedBy);
       res.status(200).json({

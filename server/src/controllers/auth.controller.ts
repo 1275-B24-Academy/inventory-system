@@ -1,11 +1,20 @@
 import { createAccessToken } from "../utils/token.js";
+import type { NextFunction, Request, Response } from "express";
+import type AuthService from "../services/auth.service.js";
+import type { LoginBody, RegisterBody } from "../schemas/auth.schemas.js";
+import { validatedBody } from "../utils/request.js";
+
 class AuthController {
-  constructor(authService) {
+  private readonly authService: AuthService;
+
+  constructor(authService: AuthService) {
     this.authService = authService;
   }
-  register = async (req, res, next) => {
+  register = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = await this.authService.register(req.validated.body);
+      const user = await this.authService.register(
+        validatedBody<RegisterBody>(req),
+      );
       return res.status(201).json({
         message: "Đăng ký thành công",
         user,
@@ -14,10 +23,10 @@ class AuthController {
       next(error);
     }
   };
-  login = async (req, res, next) => {
+  login = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { user, refreshToken, refreshTokenExpiresAt } =
-        await this.authService.login(req.validated.body);
+        await this.authService.login(validatedBody<LoginBody>(req));
 
       const accessToken = createAccessToken(user.id);
       res.cookie("refreshToken", refreshToken, {
@@ -37,7 +46,7 @@ class AuthController {
       next(error);
     }
   };
-  logout = async (req, res, next) => {
+  logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const refreshToken = req.cookies?.refreshToken;
 
@@ -61,7 +70,7 @@ class AuthController {
       next(error);
     }
   };
-  refresh = async (req, res, next) => {
+  refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const refreshToken = req.cookies?.refreshToken;
 

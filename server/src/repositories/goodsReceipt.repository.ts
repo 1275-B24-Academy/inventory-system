@@ -1,11 +1,17 @@
+import type { PrismaClient } from "../generated/prisma/client.js";
 import { createError } from "../utils/httpError.js";
 import { next } from "./documentSequence.repository.js";
+type GoodsItemInput = { productId: number; quantity: number };
+type ReceiptType = "NORMAL" | "OPENING";
+
 class GoodsReceiptRepository {
-  constructor(prisma) {
+  private readonly prisma: PrismaClient;
+
+  constructor(prisma: PrismaClient) {
     this.prisma = prisma;
   }
 
-  async createDraft(createdBy) {
+  async createDraft(createdBy: number) {
     return this.prisma.$transaction(async (tx) => {
       const documentNo = await next(tx, "PN");
       return tx.goodsReceipt.create({
@@ -14,7 +20,11 @@ class GoodsReceiptRepository {
     });
   }
 
-  async createWithItems(createdBy, items, receiptType = "NORMAL") {
+  async createWithItems(
+    createdBy: number,
+    items: GoodsItemInput[],
+    receiptType: ReceiptType = "NORMAL",
+  ) {
     return this.prisma.$transaction(async (tx) => {
       const documentNo = await next(tx, "PN");
 
@@ -37,7 +47,7 @@ class GoodsReceiptRepository {
     });
   }
 
-  async confirm(receiptId, confirmedBy) {
+  async confirm(receiptId: number, confirmedBy: number) {
     // Mọi bước chạy trong 1 transaction: lỗi ở bước nào thì rollback toàn bộ.
     return this.prisma.$transaction(async (tx) => {
       // 1. Đổi trạng thái draft -> confirmed. Điều kiện status = 'draft' nằm TRONG câu

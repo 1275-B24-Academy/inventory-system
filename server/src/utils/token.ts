@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-function createAccessToken(userId) {
+function createAccessToken(userId: number | string): string {
   const secret = process.env.JWT_ACCESS_SECRET;
 
   if (!secret) {
@@ -20,7 +20,7 @@ function createAccessToken(userId) {
     },
   );
 }
-function verifyAccessToken(token) {
+function verifyAccessToken(token: string) {
   const secret = process.env.JWT_ACCESS_SECRET;
 
   if (!secret) {

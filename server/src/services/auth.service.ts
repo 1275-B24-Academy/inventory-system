@@ -2,15 +2,24 @@ import argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import { createRefreshToken, hashRefreshToken } from "../utils/refreshToken.js";
 import { createError } from "../utils/httpError.js";
+import type UserRepository from "../repositories/user.repository.js";
+import type RefreshTokenRepository from "../repositories/refreshToken.repository.js";
+import type { LoginBody, RegisterBody } from "../schemas/auth.schemas.js";
 
 class AuthService {
-  constructor(userRepository, refreshTokenRepository) {
+  private readonly userRepository: UserRepository;
+  private readonly refreshTokenRepository: RefreshTokenRepository;
+
+  constructor(
+    userRepository: UserRepository,
+    refreshTokenRepository: RefreshTokenRepository,
+  ) {
     this.userRepository = userRepository;
     this.refreshTokenRepository = refreshTokenRepository;
   }
 
   // data đã được validate (và chuẩn hóa trim/lowercase) bởi registerBody ở route.
-  async register({ name, email, password }) {
+  async register({ name, email, password }: RegisterBody) {
     const existingUser = await this.userRepository.findbyEmail(email);
     if (existingUser) {
       throw createError("Email đã được sử dụng", 409);
@@ -24,7 +33,7 @@ class AuthService {
     });
   }
   // data đã được validate bởi loginBody ở route.
-  async login({ email, password }) {
+  async login({ email, password }: LoginBody) {
     const user = await this.userRepository.findbyEmail(email);
     if (!user) {
       throw createError("Email hoặc mật khẩu không đúng", 401);
@@ -62,7 +71,7 @@ class AuthService {
     };
   }
 
-  async logout(refreshToken) {
+  async logout(refreshToken: unknown) {
     if (typeof refreshToken !== "string" || refreshToken.length === 0) {
       return;
     }
@@ -79,7 +88,7 @@ class AuthService {
     await this.refreshTokenRepository.revokeById(storedToken.id);
   }
 
-  async refresh(refreshToken) {
+  async refresh(refreshToken: unknown) {
     if (typeof refreshToken !== "string" || refreshToken.length === 0) {
       throw createError("Bạn cần đăng nhập lại", 401);
     }

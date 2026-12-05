@@ -1,6 +1,17 @@
-function loadCurrentUser(userRepository) {
-  return async function (req, res, next) {
+import type { NextFunction, Request, Response } from "express";
+import type UserRepository from "../repositories/user.repository.js";
+
+function loadCurrentUser(userRepository: UserRepository) {
+  return async function (req: Request, res: Response, next: NextFunction) {
     try {
+      // requireLogin chạy trước và đã gắn req.auth.
+      if (!req.auth) {
+        return res.status(401).json({
+          message: "Vui lòng đăng nhập để tiếp tục",
+          code: "AUTH_REQUIRED",
+        });
+      }
+
       // Lấy tài khoản theo ID mà requireLogin đã xác minh.
       const user = await userRepository.findById(req.auth.userId);
 

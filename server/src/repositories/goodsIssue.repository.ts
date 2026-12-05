@@ -1,12 +1,17 @@
+import type { PrismaClient } from "../generated/prisma/client.js";
 import { createError } from "../utils/httpError.js";
 import { next } from "./documentSequence.repository.js";
+type GoodsItemInput = { productId: number; quantity: number };
+
 class GoodsIssueRepository {
-  constructor(prisma) {
+  private readonly prisma: PrismaClient;
+
+  constructor(prisma: PrismaClient) {
     this.prisma = prisma;
   }
 
   // Tạo phiếu xuất nháp kèm danh sách sản phẩm.
-  async createWithItems(createdBy, items) {
+  async createWithItems(createdBy: number, items: GoodsItemInput[]) {
     return this.prisma.$transaction(async (tx) => {
       const documentNo = await next(tx, "PX");
       // Một lệnh create kèm nested create cho các dòng: Prisma tự chạy trong 1 transaction.
@@ -29,7 +34,7 @@ class GoodsIssueRepository {
   }
 
   // Xác nhận phiếu xuất và trừ tồn kho.
-  async confirm(issueId, confirmedBy) {
+  async confirm(issueId: number, confirmedBy: number) {
     return this.prisma.$transaction(async (tx) => {
       // 1. Đổi trạng thái draft -> confirmed, điều kiện nằm trong câu update để khóa phiếu
       //    (giải thích chi tiết ở GoodsReceiptRepository.confirm).
