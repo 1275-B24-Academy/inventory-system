@@ -1,5 +1,6 @@
 import { Chip, IconButton, TableCell, TableRow, Tooltip } from "@mui/material";
 import EditOutlined from "@mui/icons-material/EditOutlined";
+import type { Product } from "../../types/api";
 
 const currencyFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -11,6 +12,11 @@ export default function ProductRow({
   onEdit,
   manageProducts,
   disabled,
+}: {
+  product: Product;
+  onEdit: (product: Product) => void;
+  manageProducts: boolean;
+  disabled: boolean;
 }) {
   const stock = Number(product.stock);
   const stockColor = stock === 0 ? "error" : stock <= 5 ? "warning" : "success";

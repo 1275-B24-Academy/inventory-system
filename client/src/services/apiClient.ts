@@ -1,27 +1,49 @@
+import type { ApiError } from "../types/api";
+
+export type ApiRequest = <T>(url: string, options?: RequestInit) => Promise<T>;
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof Error && "status" in error;
+}
+
+// Lấy message từ giá trị bắt được trong catch (kiểu unknown).
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "";
+}
+
 // Đọc response và giữ thông tin lỗi cho nơi gọi.
-export async function readResponse(response) {
+// T là kiểu body khi thành công, nơi gọi tự khai (xem types/api.ts).
+export async function readResponse<T>(response: Response): Promise<T> {
   if (response.status === 204) {
-    return null;
+    // 204 không có body; các endpoint hiện tại không trả 204.
+    return null as T;
   }
 
   const data = await response.json();
 
   if (!response.ok) {
-    const error = new Error(data.message || "Không thể thực hiện yêu cầu.");
-
-    error.status = response.status;
-    error.code = data.code;
-
-    throw error;
+    throw Object.assign(
+      new Error(data.message || "Không thể thực hiện yêu cầu."),
+      { status: response.status, code: data.code },
+    );
   }
 
   return data;
 }
 
 // Tạo hàm gửi request có xác thực.
-export function createApiClient({ getAccessToken, refreshAccessToken }) {
-  return async function apiRequest(url, options = {}) {
-    async function send(token) {
+export function createApiClient({
+  getAccessToken,
+  refreshAccessToken,
+}: {
+  getAccessToken: () => string | null;
+  refreshAccessToken: () => Promise<string>;
+}): ApiRequest {
+  return async function apiRequest<T>(
+    url: string,
+    options: RequestInit = {},
+  ): Promise<T> {
+    async function send(token: string | null) {
       const headers = new Headers(options.headers);
 
       if (token) {
@@ -33,7 +55,7 @@ export function createApiClient({ getAccessToken, refreshAccessToken }) {
         headers,
       });
 
-      return readResponse(response);
+      return readResponse<T>(response);
     }
 
     const originalToken = getAccessToken();
@@ -42,7 +64,9 @@ export function createApiClient({ getAccessToken, refreshAccessToken }) {
       return await send(originalToken);
     } catch (error) {
       const isExpired =
-        error.status === 401 && error.code === "ACCESS_TOKEN_EXPIRED";
+        isApiError(error) &&
+        error.status === 401 &&
+        error.code === "ACCESS_TOKEN_EXPIRED";
 
       if (!isExpired) {
         throw error;

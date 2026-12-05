@@ -1,12 +1,27 @@
 import { useCallback, useRef, useState } from "react";
+import type { ReactNode, SyntheticEvent } from "react";
 import { Alert, Snackbar } from "@mui/material";
+import type { AlertColor, SnackbarCloseReason } from "@mui/material";
 import { NotificationContext } from "./useNotification";
+import type { Notify } from "./useNotification";
 
-export default function NotificationProvider({ children }) {
-  const [notification, setNotification] = useState(null);
+type NotificationState = {
+  id: number;
+  message: string;
+  severity: AlertColor;
+};
+
+export default function NotificationProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [notification, setNotification] = useState<NotificationState | null>(
+    null,
+  );
   const nextId = useRef(0);
 
-  const notify = useCallback((message, severity = "success") => {
+  const notify = useCallback<Notify>((message, severity = "success") => {
     nextId.current += 1;
 
     setNotification({
@@ -16,7 +31,10 @@ export default function NotificationProvider({ children }) {
     });
   }, []);
 
-  function handleClose(event, reason) {
+  function handleClose(
+    _event: Event | SyntheticEvent,
+    reason?: SnackbarCloseReason,
+  ) {
     if (reason === "clickaway") return;
     setNotification(null);
   }

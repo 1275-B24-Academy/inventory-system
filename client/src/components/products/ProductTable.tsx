@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 
 import ProductRow from "./ProductRow";
+import type { Product } from "../../types/api";
 
 export default function ProductTable({
   products,
@@ -19,6 +20,12 @@ export default function ProductTable({
   manageProducts,
   onClearFilters,
   disabled,
+}: {
+  products: Product[];
+  onEdit: (product: Product) => void;
+  manageProducts: boolean;
+  onClearFilters: () => void;
+  disabled: boolean;
 }) {
   return (
     <Paper

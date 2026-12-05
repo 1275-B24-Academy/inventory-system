@@ -1,8 +1,15 @@
 import { readResponse } from "./apiClient";
+import type {
+  LoginCredentials,
+  LoginResponse,
+  RefreshResponse,
+  RegisterInput,
+  RegisterResponse,
+} from "../types/api";
 
 const API_URL = `${import.meta.env.VITE_API_URL ?? ""}/api/auth`;
 
-export async function registerApi(userData) {
+export async function registerApi(userData: RegisterInput) {
   const response = await fetch(`${API_URL}/register`, {
     method: "POST",
     headers: {
@@ -11,10 +18,10 @@ export async function registerApi(userData) {
     body: JSON.stringify(userData),
   });
 
-  return readResponse(response);
+  return readResponse<RegisterResponse>(response);
 }
 
-export async function loginApi(credentials) {
+export async function loginApi(credentials: LoginCredentials) {
   const response = await fetch(`${API_URL}/login`, {
     method: "POST",
     credentials: "include",
@@ -24,7 +31,7 @@ export async function loginApi(credentials) {
     body: JSON.stringify(credentials),
   });
 
-  return readResponse(response);
+  return readResponse<LoginResponse>(response);
 }
 
 export async function refreshApi() {
@@ -33,7 +40,7 @@ export async function refreshApi() {
     credentials: "include",
   });
 
-  return readResponse(response);
+  return readResponse<RefreshResponse>(response);
 }
 
 export async function logoutApi() {
@@ -42,5 +49,5 @@ export async function logoutApi() {
     credentials: "include",
   });
 
-  return readResponse(response);
+  return readResponse<{ message: string }>(response);
 }

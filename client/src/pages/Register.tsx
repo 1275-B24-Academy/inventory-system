@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -11,9 +12,16 @@ import {
 
 import AuthLayout from "../components/auth/AuthLayout";
 import { registerApi } from "../services/authApi";
+import { getErrorMessage } from "../services/apiClient";
+import type { RegisterInput } from "../types/api";
 import { useNotification } from "../notifications/useNotification";
 
-const fields = [
+const fields: {
+  name: keyof RegisterInput;
+  label: string;
+  type?: string;
+  autoComplete: string;
+}[] = [
   { name: "name", label: "Họ và tên", autoComplete: "name" },
   { name: "email", label: "Email", type: "email", autoComplete: "email" },
   {
@@ -34,7 +42,7 @@ export default function Register() {
   const navigate = useNavigate();
   const notify = useNotification();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<RegisterInput>({
     name: "",
     email: "",
     password: "",
@@ -43,12 +51,12 @@ export default function Register() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleChange(e) {
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting) return;
 
@@ -71,7 +79,7 @@ export default function Register() {
       notify("Đăng ký thành công. Bạn có thể đăng nhập ngay.");
       navigate("/login", { replace: true });
     } catch (error) {
-      setError(error.message || "Không thể đăng ký.");
+      setError(getErrorMessage(error) || "Không thể đăng ký.");
     } finally {
       setIsSubmitting(false);
     }

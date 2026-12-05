@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import {
@@ -15,6 +16,7 @@ import { VisibilityOutlined, VisibilityOffOutlined } from "@mui/icons-material";
 
 import { useAuth } from "../auth/useAuth";
 import AuthLayout from "../components/auth/AuthLayout";
+import { getErrorMessage } from "../services/apiClient";
 import { useNotification } from "../notifications/useNotification";
 
 export default function Login() {
@@ -27,7 +29,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (isSubmitting) return;
 
@@ -39,7 +41,7 @@ export default function Login() {
       notify("Đăng nhập thành công.");
       navigate("/products", { replace: true });
     } catch (error) {
-      setError(error.message || "Không thể đăng nhập.");
+      setError(getErrorMessage(error) || "Không thể đăng nhập.");
     } finally {
       setIsSubmitting(false);
     }
@@ -109,7 +111,11 @@ export default function Login() {
         >
           {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>
-        <Typography variant="body2" color="text.secondary" textAlign="center">
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ textAlign: "center" }}
+        >
           Chưa có tài khoản?{" "}
           <Link component={RouterLink} to="/register" underline="hover">
             Đăng ký

@@ -6,12 +6,18 @@ import CssBaseline from "@mui/material/CssBaseline";
 
 import NotificationProvider from "./notifications/NotificationProvider";
 
-import App from "./App.jsx";
-import theme from "./app/theme.js";
+import App from "./App";
+import theme from "./app/theme";
 
 import "./index.css";
 
-createRoot(document.getElementById("root")).render(
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Không tìm thấy #root trong index.html.");
+}
+
+createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline />

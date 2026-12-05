@@ -1,0 +1,8 @@
+{
+  // Chỉ chứa references: tsc -b build lần lượt app và node.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
