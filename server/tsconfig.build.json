@@ -1,0 +1,11 @@
+{
+  // Build ra dist/ để chạy production: `npm run build` rồi `npm start`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true
+  },
+  "include": ["src"]
+}

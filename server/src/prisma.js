@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/index.js";
+import { PrismaClient } from "./generated/prisma/client.js";
 
 // Một PrismaClient dùng chung cho cả app (bên trong là một connection pool).
 // Đừng tạo PrismaClient mới ở mỗi repository: mỗi client mở pool riêng, dễ hết connection.

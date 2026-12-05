@@ -8,9 +8,9 @@
 //   (xem prisma/migrations/0_init/migration.sql).
 
 generator client {
-  // prisma-client-js sinh code JavaScript, server import trực tiếp được.
-  // (Generator mới "prisma-client" chỉ sinh TypeScript, cần thêm bước build.)
-  provider        = "prisma-client-js"
+  // Generator "prisma-client" sinh file .ts nên phải build (tsc) cùng src/.
+  // Import từ "./generated/prisma/client.js" (xem src/prisma.js).
+  provider        = "prisma-client"
   output          = "../src/generated/prisma"
   previewFeatures = ["partialIndexes"]
 }

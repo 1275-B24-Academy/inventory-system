@@ -1,0 +1,18 @@
+{
+  // Dùng để typecheck (tsc không ghi file). Bản build thật nằm ở tsconfig.build.json.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    // Chỉ cho phép "JS + type": cấm enum, namespace, parameter properties
+    // (những thứ Node chạy trực tiếp .ts không strip được).
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    // Tạm thời để code vẫn là .js; bỏ ở bước 2 khi đổi sang .ts.
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "tests", "*.config.*"]
+}

@@ -25,17 +25,31 @@ COPY client/ ./
 # Không đặt VITE_API_URL -> client gọi /api cùng domain.
 RUN npm run build
 
-# ---------- Stage 2: cài dependency production của server ----------
-FROM node:${NODE_VERSION}-slim AS server-deps
+# ---------- Stage 2: build server (tsc -> dist/) ----------
+FROM node:${NODE_VERSION}-slim AS server-build
 WORKDIR /app/server
 
 COPY server/package.json server/package-lock.json ./
 # `postinstall` chạy `prisma generate` nên phải có schema + prisma.config.js trước khi npm ci.
 COPY server/prisma ./prisma
 COPY server/prisma.config.js ./
+# Cài cả devDependencies (typescript, @types/*) vì cần để build.
+RUN npm ci
+
+COPY server/tsconfig.json server/tsconfig.build.json ./
+COPY server/src ./src
+RUN npm run build
+
+# ---------- Stage 3: cài dependency production của server ----------
+FROM node:${NODE_VERSION}-slim AS server-deps
+WORKDIR /app/server
+
+COPY server/package.json server/package-lock.json ./
+COPY server/prisma ./prisma
+COPY server/prisma.config.js ./
 RUN npm ci --omit=dev
 
-# ---------- Stage 3: image chạy thật ----------
+# ---------- Stage 4: image chạy thật ----------
 FROM node:${NODE_VERSION}-slim AS runtime
 
 # LABEL: metadata gắn vào image (xem bằng `docker inspect`), không ảnh hưởng lúc chạy.
@@ -47,14 +61,14 @@ LABEL org.opencontainers.image.title="inventory-system" \
 ENV NODE_ENV=production
 WORKDIR /app
 
-# Giữ đúng cấu trúc thư mục repo: app.js tìm client ở ../../client/dist.
+# Giữ đúng cấu trúc thư mục repo: dist/app.js tìm client ở ../../client/dist
+# (server/dist và server/src cùng độ sâu nên đường dẫn không đổi).
 # --chown ngay lúc COPY (thay vì chown -R sau) để không nhân đôi dung lượng layer.
 COPY --chown=node:node --from=server-deps /app/server/node_modules ./server/node_modules
-COPY --chown=node:node --from=server-deps /app/server/src/generated ./server/src/generated
 COPY --chown=node:node server/package.json ./server/
 COPY --chown=node:node server/prisma ./server/prisma
 COPY --chown=node:node server/prisma.config.js ./server/
-COPY --chown=node:node server/src ./server/src
+COPY --chown=node:node --from=server-build /app/server/dist ./server/dist
 COPY --chown=node:node --from=client-build /app/client/dist ./client/dist
 COPY --chown=node:node docker-entrypoint.sh ./
 
@@ -69,4 +83,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://localhost:' + (process.env.PORT || 3000) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
-CMD ["node", "src/server.js"]
+CMD ["node", "dist/server.js"]
